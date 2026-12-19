@@ -1,7 +1,5 @@
 # Green Ping Client
 
-<p align="center"><img src="assets/logo.png" alt="Green Ping Client" width="320"></p>
-
 کلاینت ساده و زیبا برای **AmneziaWG** (تا نسخه ۳.۱)، **WireGuard** و **OpenVPN**، برای اندروید و ویندوز.
 
 A simple, beautiful client for AmneziaWG (up to 3.1), WireGuard and OpenVPN, for Android and Windows.
