@@ -1,0 +1,39 @@
+name: Publish releases
+
+# Each folder under releases/ is one GitHub release: the folder name is the
+# tag, TITLE the title, NOTES.md the notes and every other file an asset.
+# Releases that already exist are skipped. Tags point at the default branch.
+
+on:
+  push:
+    branches: ["claude/project-thread-3zk7on"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          for dir in releases/*/; do
+            dir=${dir%/}
+            tag=$(basename "$dir")
+            (cd "$dir" && sha256sum -c SHA256SUMS.txt)
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              echo "$tag already published"
+              continue
+            fi
+            mapfile -t files < <(find "$dir" -maxdepth 1 -type f ! -name NOTES.md ! -name TITLE | sort)
+            gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
+              --target "$TARGET" --title "$(head -n1 "$dir/TITLE")" \
+              --notes-file "$dir/NOTES.md" --prerelease
+          done
