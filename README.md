@@ -7,7 +7,9 @@ This repository hosts the public releases and the shared data files both apps do
 
 ## Android
 
-Coming soon: releases are tagged `android-vX.Y.Z`, APKs live under [`android/`](android/) and in GitHub Releases.
+**نسخهٔ آزمایشی (بتا)** در [Releases](https://github.com/rgoogoonani/wg-client/releases) — فایل `arm64-v8a` برای بیشتر گوشی‌ها.
+Beta builds are in [Releases](https://github.com/rgoogoonani/wg-client/releases) (tag `android-vX.Y.Z`); pick the `arm64-v8a` APK for most phones.
+See [`android/`](android/README.md) for which APK to choose, the signing certificate and the feature list.
 
 ## Windows
 
