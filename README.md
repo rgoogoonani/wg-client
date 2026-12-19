@@ -7,8 +7,8 @@ This repository hosts the public releases and the shared data files both apps do
 
 ## Android
 
-نسخه‌ها در [Releases](https://github.com/rgoogoonani/wg-client/releases) منتشر می‌شوند (نسخهٔ بتای اول به‌زودی) — فایل `arm64-v8a` برای بیشتر گوشی‌ها.
-Builds are published in [Releases](https://github.com/rgoogoonani/wg-client/releases) (tag `android-vX.Y.Z`, first beta coming soon); pick the `arm64-v8a` APK for most phones.
+**نسخهٔ آزمایشی (بتا)** در [Releases](https://github.com/rgoogoonani/wg-client/releases?q=android&expanded=true) — فایل `arm64-v8a` برای بیشتر گوشی‌ها.
+Beta builds are in [Releases](https://github.com/rgoogoonani/wg-client/releases?q=android&expanded=true) (tag `android-vX.Y.Z`); pick the `arm64-v8a` APK for most phones.
 See [`android/`](android/README.md) for which APK to choose, the signing certificate and the feature list.
 
 ## Windows
