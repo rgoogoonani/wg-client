@@ -1,4 +1,4 @@
-# WG Client for Android
+# Green Ping Client for Android
 
 نسخه‌ها در [GitHub Releases](https://github.com/rgoogoonani/wg-client/releases) با برچسب `android-vX.Y.Z` منتشر می‌شوند.
 Releases are published in GitHub Releases with the tag `android-vX.Y.Z`.
@@ -7,12 +7,12 @@ Releases are published in GitHub Releases with the tag `android-vX.Y.Z`.
 
 | فایل / File | برای / For |
 | --- | --- |
-| `WG-Client-<version>-arm64-v8a.apk` | بیشتر گوشی‌های امروزی / most phones from the last ~8 years |
-| `WG-Client-<version>-armeabi-v7a.apk` | گوشی‌های قدیمی ۳۲ بیتی / older 32-bit phones |
-| `WG-Client-<version>-universal.apk` | اگر مطمئن نیستید (حجم بیشتر) / if unsure (bigger download) |
-| `WG-Client-<version>-x86_64.apk`, `-x86.apk` | شبیه‌ساز و Chromebook / emulators and Chromebooks |
+| `Green-Ping-Client-<version>-arm64-v8a.apk` | بیشتر گوشی‌های امروزی / most phones from the last ~8 years |
+| `Green-Ping-Client-<version>-armeabi-v7a.apk` | گوشی‌های قدیمی ۳۲ بیتی / older 32-bit phones |
+| `Green-Ping-Client-<version>-universal.apk` | اگر مطمئن نیستید (حجم بیشتر) / if unsure (bigger download) |
+| `Green-Ping-Client-<version>-x86_64.apk`, `-x86.apk` | شبیه‌ساز و Chromebook / emulators and Chromebooks |
 
-Android 8.0 (API 26) or newer.
+Android 8.0 (API 26) or newer. Betas 1 and 2 were published as `WG-Client-…` (the app's first name); they update in place to the new name.
 
 ## امضای برنامه / Signing certificate
 
@@ -23,7 +23,7 @@ Every release is signed with the same key. Certificate SHA-256:
 F0:92:F7:EF:F3:B8:C3:B5:63:4F:09:ED:28:27:2B:07:4A:94:81:72:8B:DE:70:11:70:79:C9:B0:D3:C4:63:34
 ```
 
-Check with `apksigner verify --print-certs WG-Client-*.apk`. `SHA256SUMS.txt` in each release lists the file hashes.
+Check with `apksigner verify --print-certs Green-Ping-Client-*.apk`. `SHA256SUMS.txt` in each release lists the file hashes.
 
 ## قابلیت‌ها / Features
 
