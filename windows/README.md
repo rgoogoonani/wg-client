@@ -1,19 +1,20 @@
-# WG Client for Windows
+# Green Ping Client for Windows
 
 نسخه‌ها در [GitHub Releases](https://github.com/rgoogoonani/wg-client/releases) با برچسب `windows-vX.Y.Z` منتشر می‌شوند.
 Releases are published in GitHub Releases with the tag `windows-vX.Y.Z`.
 
 ## نصب / Install
 
-فایل `WGClient-<version>-setup.exe` را دانلود و اجرا کنید و مراحل را ادامه دهید. برنامه خودش سرویس، درایورهای شبکه و
+فایل `Green-Ping-Client-<version>-setup.exe` را دانلود و اجرا کنید و مراحل را ادامه دهید. برنامه خودش سرویس، درایورهای شبکه و
 OpenVPN را نصب می‌کند و لازم نیست چیز دیگری نصب کنید.
-Download `WGClient-<version>-setup.exe`, run it and follow the steps. It installs the service, the network drivers and
+Download `Green-Ping-Client-<version>-setup.exe`, run it and follow the steps. It installs the service, the network drivers and
 OpenVPN; nothing else is needed.
 
 * Windows 10 or 11, 64-bit (x64). Setup asks for administrator rights once; the app itself runs as a normal user.
 * Needs Microsoft Edge WebView2, which Windows 11 and most Windows 10 PCs already have; setup installs it if missing.
-* Uninstall from Settings → Apps. Your configs and usage history stay in `%ProgramData%\WG Client` and come back if you
-  reinstall.
+* Uninstall from Settings → Apps. Your configs and usage history stay in `%ProgramData%\Green Ping Client` and come back
+  if you reinstall.
+* Installing over the first beta (called WG Client) removes it and keeps its configs, usage history and settings.
 * `SHA256SUMS.txt` in each release lists the file hashes.
 
 ## قابلیت‌ها / Features
@@ -29,7 +30,7 @@ OpenVPN; nothing else is needed.
 * Line quality: ping, jitter, loss and fluctuation from you to your router, Iranian internet, the VPN server and the
   internet through the VPN, colored green to red, with a plain-language diagnosis
 * Game server test (UDP, ICMP and TCP) for many PC and mobile games including PUBG Mobile; configs ranked by ping to the
-  chosen server, with a "without VPN" baseline
+  chosen server, with a "without VPN" baseline. OpenVPN configs are tested too, without connecting to them
 * Smart connect (best config by quality), tray menu, notifications, start with Windows, Persian and English, dark and light
 
 ## مجوزها / Licenses
