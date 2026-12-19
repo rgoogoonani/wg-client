@@ -14,6 +14,8 @@ Target notes:
   approx    same-city cloud beacon: the publisher does not publish its game
             servers, which run in (or next to) this city; good for comparing
             configs, may differ from the in-game number by a few ms
+  login     the game's login/dispatch server for that region (the match or
+            world server is elsewhere in the same region)
 """
 import ipaddress
 import json
@@ -103,6 +105,8 @@ REGION_NAMES = {
     "brazil": ("Brazil", "برزیل"),
     "oceania": ("Oceania", "اقیانوسیه"),
     "global": ("Global", "جهانی"),
+    "america": ("America", "آمریکا"),
+    "tw-hk-mo": ("TW, HK, MO", "تایوان، هنگ‌کنگ، ماکائو"),
 }
 
 
@@ -226,6 +230,12 @@ GAMES = [
         region("south-america", ips("54.232.63.226")),
         region("oceania", ips("54.153.186.82")),
     ], android=["com.blizzard.diablo.immortal"], windows=["DiabloImmortal.exe"]),
+    game("genshin-impact", "Genshin Impact", "گنشین ایمپکت", BOTH, [
+        region("europe", ips("oseurodispatch.yuanshen.com", tcp=[443], note="login")),
+        region("asia", ips("osasiadispatch.yuanshen.com", tcp=[443], note="login")),
+        region("america", ips("osusadispatch.yuanshen.com", tcp=[443], note="login")),
+        region("tw-hk-mo", ips("oschtdispatch.yuanshen.com", tcp=[443], note="login")),
+    ], android=["com.miHoYo.GenshinImpact"], windows=["GenshinImpact.exe", "YuanShen.exe"]),
 
     # ---- PC
     game("valorant", "VALORANT", "ولورانت", PC,
@@ -249,6 +259,8 @@ GAMES = [
          windows=["cs2.exe"], dynamic={"type": "valve-sdr", "appid": 730}),
     game("dota2", "Dota 2", "دوتا ۲", PC, [],
          windows=["dota2.exe"], dynamic={"type": "valve-sdr", "appid": 570}),
+    game("deadlock", "Deadlock", "ددلاک", PC, [],
+         windows=["deadlock.exe"], dynamic={"type": "valve-sdr", "appid": 1422450}),
     game("apex-legends", "Apex Legends", "اپکس لجندز", PC, [
         region("middle-east", city("bahrain")),
         region("europe", city("frankfurt", "london")),
@@ -334,7 +346,7 @@ def validate(doc):
             assert r["targets"], (g["id"], r["id"])
             for t in r["targets"]:
                 assert t.get("icmp") or t.get("tcpPorts") or t.get("udpEcho"), t
-                assert t["note"] in ("official", "approx", "unverified"), t
+                assert t["note"] in ("official", "approx", "login", "unverified"), t
 
 
 def games():
