@@ -1,0 +1,9 @@
+fa419fbe9d2ea1c4a99801929fd1d0be187f0d214c406c9a78f00d9fd446811c  Green-Ping-Client-1.0.0-beta.4-arm64-v8a.apk
+1d446a8259804acd8b8e802a3749e94b272b49070f69bd07d1a5b251a61bc92c  Green-Ping-Client-1.0.0-beta.4-armeabi-v7a.apk
+8ee56f223db66ad6aae18ffebdc3eb7d5a36f01d622bb3a6b6d97bcf4e02d4f4  Green-Ping-Client-1.0.0-beta.4-universal.apk
+2d84de0282ee5ab38b85f1dd7819724241b6a0d450b4433190b6409aba8885d5  Green-Ping-Client-1.0.0-beta.4-x86.apk
+6881a9e6d45e6f990b1bc2359c657556f19e76753f15cb7117dcaffd91be611a  Green-Ping-Client-1.0.0-beta.4-x86_64.apk
+cebbe2da2d1cd351bf55726e9f83bad516178a9632c1bd99cf9ec3effc3ae04c  build-openvpn.sh
+c0f892943208266f9b6543b3ae308fab6284c5c90e627931446fb49b4221a072  gpl-source-lzo-2.10.tar.gz
+0584613ade97a5ab67bf3e7b99feaaf6a70d50f8a2600a66cc32ed2458d64d63  gpl-source-openvpn-2.7.10.tar.gz
+537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b  source-lz4-1.10.0.tar.gz
