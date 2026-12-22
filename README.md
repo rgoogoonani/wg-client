@@ -13,9 +13,9 @@ See [`android/`](android/README.md) for which APK to choose, the signing certifi
 
 ## Windows
 
-نسخه‌ها در [Releases](https://github.com/rgoogoonani/wg-client/releases) منتشر می‌شوند (نسخهٔ اول به‌زودی) — فایل `setup.exe` را اجرا کنید.
-Builds are published in [Releases](https://github.com/rgoogoonani/wg-client/releases) (tag `windows-vX.Y.Z`, first release coming soon);
-run the `WGClient-<version>-setup.exe` installer on 64-bit Windows 10 or 11.
+**نسخهٔ آزمایشی (بتا)** در [Releases](https://github.com/rgoogoonani/wg-client/releases?q=windows&expanded=true) — فایل `Green-Ping-Client-<نسخه>-setup.exe` را اجرا کنید.
+Beta builds are in [Releases](https://github.com/rgoogoonani/wg-client/releases?q=windows&expanded=true) (tag `windows-vX.Y.Z`);
+run the `Green-Ping-Client-<version>-setup.exe` installer on 64-bit Windows 10 or 11.
 See [`windows/`](windows/README.md) for requirements, features and licenses.
 
 ## Shared data files
