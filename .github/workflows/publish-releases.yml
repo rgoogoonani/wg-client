@@ -19,8 +19,8 @@ jobs:
     permissions:
       contents: read
     env:
-      TAG: windows-v1.0.0-beta.4
-      PREVIOUS: 1.0.0-beta.3
+      TAG: windows-v1.0.0-beta.5
+      PREVIOUS: 1.0.0-beta.4
     steps:
       - uses: actions/checkout@v4
       - name: Install over the previous version
