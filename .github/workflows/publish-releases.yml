@@ -1,0 +1,77 @@
+name: Publish Windows releases
+
+# Each folder under releases/ is one GitHub release: the folder name is the
+# tag, TITLE the title, NOTES.md the notes and every other file an asset.
+# Releases that already exist are skipped. Tags point at the default branch.
+# The setup is first installed over the previous version on Windows.
+
+on:
+  push:
+    branches: ["claude/project-thread-kvkmj9"]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      TAG: windows-v1.0.0-beta.4
+      PREVIOUS: 1.0.0-beta.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install over the previous version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          function Wait-Service {
+            $svc = Get-Service GreenPingClient
+            for ($i = 0; $i -lt 30 -and $svc.Status -ne "Running"; $i++) { Start-Sleep 1; $svc.Refresh() }
+            if ($svc.Status -ne "Running") { throw "service is $($svc.Status)" }
+          }
+          $exe = "$env:ProgramFiles\Green Ping Client\GreenPingClient.exe"
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/windows-v$env:PREVIOUS/Green-Ping-Client-$env:PREVIOUS-setup.exe"
+          Invoke-WebRequest -UseBasicParsing $url -OutFile old-setup.exe
+          Start-Process .\old-setup.exe -ArgumentList "/S" -Wait
+          Wait-Service
+          "before: " + (& $exe /version | Out-String).Trim()
+          Set-Content "$env:ProgramData\Green Ping Client\marker.txt" "kept"
+          $setup = Get-Item "releases\$env:TAG\*-setup.exe"
+          Start-Process $setup.FullName -ArgumentList "/S" -Wait
+          Wait-Service
+          $version = (& $exe /version | Out-String).Trim()
+          "after: $version"
+          if ("windows-v" + ($version -split " ")[-1] -ne $env:TAG) { throw "wrong version" }
+          if ((Get-Content "$env:ProgramData\Green Ping Client\marker.txt") -ne "kept") { throw "data lost" }
+          $pipe = New-Object System.IO.Pipes.NamedPipeClientStream(".", "GreenPingClient\service", [System.IO.Pipes.PipeDirection]::InOut)
+          $pipe.Connect(15000)
+          $pipe.Dispose()
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          for dir in releases/windows-*/; do
+            dir=${dir%/}
+            tag=$(basename "$dir")
+            (cd "$dir" && sha256sum -c SHA256SUMS.txt)
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              echo "$tag already published"
+              continue
+            fi
+            mapfile -t files < <(find "$dir" -maxdepth 1 -type f ! -name NOTES.md ! -name TITLE | sort)
+            gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
+              --target "$TARGET" --title "$(head -n1 "$dir/TITLE")" \
+              --notes-file "$dir/NOTES.md" --prerelease
+          done
