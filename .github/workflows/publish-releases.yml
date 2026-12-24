@@ -52,8 +52,12 @@ jobs:
           . src\tools\ci\uia.ps1
           $app = Start-Process $exe -PassThru
           Open-Window $app
-          Press (Find $T::Button "شروع")
-          Find $T::Button "اولین کانفیگ را اضافه کنید" | Out-Null
+          Find $T::Button "شروع" | Out-Null
+          Start-Sleep 2 # a page that has just appeared may miss the press
+          Wait-For "the home page" {
+            All $root $T::Button | Where-Object { $_.Current.Name -eq "شروع" } | ForEach-Object { Press $_; Start-Sleep 1 }
+            All $root $T::Button | Where-Object { $_.Current.Name -eq "اولین کانفیگ را اضافه کنید" }
+          } | Out-Null
           Press (Find $T::Button "کانفیگ‌ها")
           Press (Find $T::Button "افزودن کانفیگ")
           $box = Wait-For "the text box" { All $root $T::Edit | Where-Object { $_.Current.Name -like "*Interface*" } | Select-Object -First 1 }
