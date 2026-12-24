@@ -1,0 +1,117 @@
+name: Publish Windows releases
+
+# Each folder under releases/ is one GitHub release: the folder name is the
+# tag, TITLE the title, NOTES.md the notes and every other file an asset.
+# Releases that already exist are skipped. Tags point at the default branch.
+# First the published previous version updates itself to the setup on Windows,
+# from inside the program, with a config that has to survive.
+
+on:
+  push:
+    branches: ["claude/project-thread-5sjjmg"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      VERSION: 1.0.0
+      PREVIOUS: 1.0.0-beta.5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: rgoogoonani/wg-client-windows
+          # The scripts that know the window of the previous version.
+          ref: 4522b50
+          path: src
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: src/go.mod
+          cache: false
+      - name: Build the stand-in for GitHub
+        working-directory: src
+        run: go build -o ../devreleases.exe ./tools/devreleases
+      - name: Install the previous version and add a config
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $url = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/windows-v$env:PREVIOUS/Green-Ping-Client-$env:PREVIOUS-setup.exe"
+          Invoke-WebRequest -UseBasicParsing $url -OutFile old-setup.exe
+          Start-Process .\old-setup.exe -ArgumentList "/S" -Wait
+          $exe = "$env:ProgramFiles\Green Ping Client\GreenPingClient.exe"
+          $version = (& $exe /version | Out-String).Trim()
+          "installed: $version"
+          if ($version -notlike "*$env:PREVIOUS") { throw "wrong version" }
+          $svc = Get-Service GreenPingClient
+          for ($i = 0; $i -lt 30 -and $svc.Status -ne "Running"; $i++) { Start-Sleep 1; $svc.Refresh() }
+          $Shots = "shots"
+          . src\tools\ci\uia.ps1
+          $app = Start-Process $exe -PassThru
+          Open-Window $app
+          Press (Find $T::Button "شروع")
+          Find $T::Button "اولین کانفیگ را اضافه کنید" | Out-Null
+          Press (Find $T::Button "کانفیگ‌ها")
+          Press (Find $T::Button "افزودن کانفیگ")
+          $box = Wait-For "the text box" { All $root $T::Edit | Where-Object { $_.Current.Name -like "*Interface*" } | Select-Object -First 1 }
+          $config = "[Interface]", "PrivateKey = yAnz5TF+lXXJte14tji3zlMNq+hd2rYUIgJBgB3fBmk=", "Address = 10.66.0.2/32", "",
+            "[Peer]", "PublicKey = xTIBA5rboUvnH4htodjb6e697QjLERt1NAB4mZqp8Dg=", "AllowedIPs = 0.0.0.0/0", "Endpoint = 192.0.2.10:51820"
+          Type-In $box ($config -join "`r`n")
+          Press (Find $T::Button "افزودن")
+          See "192.0.2.10"
+          Stop-Process -Id $app.Id
+      - name: Update from inside the program
+        shell: pwsh
+        run: src\tools\ci\update.ps1 -Next "releases\windows-v$env:VERSION" -Version $env:VERSION -Server devreleases.exe -Shots shots
+      - name: The config is still there and the new page too
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $Shots = "shots"
+          . src\tools\ci\uia.ps1
+          $app = Start-Process "$env:ProgramFiles\Green Ping Client\GreenPingClient.exe" -PassThru
+          Open-Window $app
+          Press (Find $T::Button "کانفیگ‌ها")
+          See "192.0.2.10"
+          Press (Find $T::Button "خانه")
+          Find $T::Button "تفکیک ترافیک" | Out-Null
+          Stop-Process -Id $app.Id
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window
+          path: shots/*.png
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          for dir in releases/windows-*/; do
+            dir=${dir%/}
+            tag=$(basename "$dir")
+            (cd "$dir" && sha256sum -c SHA256SUMS.txt)
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+              echo "$tag already published"
+              continue
+            fi
+            # Test versions have a suffix, as in 1.0.0-beta.5.
+            kind=()
+            case ${tag#windows-v} in *-*) kind=(--prerelease) ;; esac
+            mapfile -t files < <(find "$dir" -maxdepth 1 -type f ! -name NOTES.md ! -name TITLE | sort)
+            gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
+              --target "$TARGET" --title "$(head -n1 "$dir/TITLE")" \
+              --notes-file "$dir/NOTES.md" "${kind[@]}"
+          done
