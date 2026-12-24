@@ -15,23 +15,25 @@ OpenVPN; nothing else is needed.
 * Uninstall from Settings → Apps. Your configs and usage history stay in `%ProgramData%\Green Ping Client` and come back
   if you reinstall.
 * Installing over the first beta (called WG Client) removes it and keeps its configs, usage history and settings.
-* `SHA256SUMS.txt` in each release lists the file hashes.
+* The setup has no code signing certificate yet, so Windows may show "Windows protected your PC": press More info, then
+  Run anyway. `SHA256SUMS.txt` in each release lists the file hashes.
 
 ## قابلیت‌ها / Features
 
 * AmneziaWG (up to 3.1), WireGuard and OpenVPN 2.7 (DCO, with TAP fallback)
 * Import: drag and drop a zip of many configs or single `.conf` / `.ovpn` files, paste a config, a `vpn://` key or a
   subscription link with auto-update
-* Modes: Everyday (whole PC, Iranian sites direct, kill switch, auto-reconnect and failover) and Gaming (only the game and
-  Discord through the VPN, best config for the chosen game server)
-* Per-app split tunnel: pick programs from the running or installed list, or presets: Games, Discord, Browsers, Telegram,
-  Social
+* Modes: Everyday (whole PC, Iranian sites direct, kill switch, auto-reconnect and failover) and Gaming (only the selected
+  programs through the VPN, best config for the chosen game server)
+* Split tunneling («تفکیک ترافیک»): one list of the programs that use the VPN, picked from the running or installed ones,
+  or presets: Games, Discord, Browsers, Telegram, Social. Gaming mode starts it with the known games and Discord
 * Per-config usage charts (last hour, 24 hours, 7 days, 30 days, 12 months), per-app usage, live speed, data limits
 * Line quality: ping, jitter, loss and fluctuation from you to your router, Iranian internet, the VPN server and the
   internet through the VPN, colored green to red, with a plain-language diagnosis
 * Game server test (UDP, ICMP and TCP) for many PC and mobile games including PUBG Mobile; configs ranked by ping to the
   chosen server, with a "without VPN" baseline. OpenVPN configs are tested too, without connecting to them
 * Smart connect (best config by quality), tray menu, notifications, start with Windows, Persian and English, dark and light
+* Updates from inside the app: it looks for a new version every 12 hours and installs it when you press the button
 
 ## مجوزها / Licenses
 
