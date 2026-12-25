@@ -34,6 +34,7 @@ Check with `apksigner verify --print-certs Green-Ping-Client-*.apk`. `SHA256SUMS
 * Per-config usage charts (24 hours, 30 days, 12 months in the Solar Hijri calendar), live speed, monthly data caps with alerts
 * Line quality: ping, jitter, loss and fluctuation from you to your router, Iranian internet, the VPN server and the internet through the VPN, colored green to red, with a plain-language diagnosis
 * Game server test (UDP, ICMP and TCP) for 20+ games including PUBG Mobile; configs ranked by ping to the chosen server
+* Updates from inside the app: it looks for a new version twice a day and installs it when you press the button
 * Quick Settings tile, home-screen widget, backup and restore, QR export, logs, Persian and English, dark and light
 
 ## مجوزها / Licenses
