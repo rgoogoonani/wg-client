@@ -1,0 +1,137 @@
+name: Stress
+
+# Temporary: looks for the heap corruption of the internal/service tests on Windows.
+on:
+  push:
+    branches: ["claude/project-thread-5sjjmg"]
+    paths: [".github/workflows/stress.yml", "stress/**"]
+
+permissions:
+  contents: read
+
+env:
+  GOTOOLCHAIN: auto
+
+jobs:
+  # The service tests with other sockets. fixed: ours. first: the socket goes
+  # first, without waiting for Windows. std: Go's own. stock: WireGuard's.
+  service:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {variant: fixed, part: 1}
+          - {variant: fixed, part: 2}
+          - {variant: fixed, part: 3}
+          - {variant: fixed, part: 4}
+          - {variant: first, part: 1}
+          - {variant: std, part: 1}
+          - {variant: stock, part: 1}
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tools
+      - uses: actions/checkout@v4
+        with:
+          repository: rgoogoonani/wg-client-windows
+          ref: 5b0aa5f726dded4f8cea1551cd2d9c2eded9504a
+          path: app
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: app/go.mod
+          cache-dependency-path: app/go.sum
+      - name: Build
+        shell: bash
+        run: |
+          python ../tools/stress/variant.py ${{ matrix.variant }}
+          git diff --stat
+          go test -c -o svc.test.exe ./internal/service
+          go test -c -o bind.test.exe ./internal/udpbind
+      - name: The bind's own test
+        if: matrix.variant == 'fixed'
+        run: |
+          cd internal/udpbind
+          ..\..\bind.test.exe "-test.v" "-test.count=5"
+      - name: Repeat
+        shell: pwsh
+        run: |
+          $jobs = 1..4 | ForEach-Object {
+            Start-Job -ArgumentList $_, $PWD.Path -ScriptBlock {
+              param($n, $root)
+              Set-Location "$root\internal\service"
+              $end = (Get-Date).AddMinutes(8)
+              $runs = 0; $bad = 0; $crashed = 0
+              while ((Get-Date) -lt $end) {
+                & "$root\svc.test.exe" "-test.v" "-test.count=1" "-test.run=TestOpenVPNProfiles|TestFailoverPicks" *> "$root\out-$n.txt"
+                $runs++
+                if ($LASTEXITCODE -ne 0) {
+                  $bad++
+                  if ($LASTEXITCODE -eq -1073740940) { $crashed++ }
+                  "{0} run {1}: exit 0x{2:x8}" -f $n, $runs, $LASTEXITCODE
+                  Select-String -Path "$root\out-$n.txt" -Pattern "panic|fatal error|Exception 0x|_test.go:|ERROR" | Select-Object -First 12
+                }
+              }
+              "RESULT ${{ matrix.variant }}: runs $runs, failed $bad, heap damaged $crashed"
+            }
+          }
+          $jobs | Wait-Job | Receive-Job
+
+  # The sockets alone, opened and closed under a debugger that checks the heap.
+  bind:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [fixed, first, stock]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tools
+      - uses: actions/checkout@v4
+        with:
+          repository: rgoogoonani/wg-client-windows
+          ref: 5b0aa5f726dded4f8cea1551cd2d9c2eded9504a
+          path: app
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: app/go.mod
+          cache-dependency-path: app/go.sum
+      - name: Build
+        shell: bash
+        run: |
+          python ../tools/stress/variant.py ${{ matrix.variant }}
+          cp -r ../tools/stress/riostress tools/riostress
+          go build -o riostress.exe ./tools/riostress
+      - name: Repeat
+        shell: pwsh
+        run: |
+          $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+          $env:_NT_SYMBOL_PATH = "srv*C:\sym*https://msdl.microsoft.com/download/symbols"
+          Set-Content C:\cmds.txt "g`n.echo STOPPED-HERE`n.lastevent`nkb 14`nq"
+          $jobs = 1..3 | ForEach-Object {
+            Start-Job -ArgumentList $_, $cdb, $PWD.Path -ScriptBlock {
+              param($n, $cdb, $root)
+              $end = (Get-Date).AddMinutes(8)
+              $runs = 0; $bad = 0; $binds = 0
+              while ((Get-Date) -lt $end) {
+                $out = & $cdb -G -cf C:\cmds.txt "$root\riostress.exe" child ${{ matrix.variant }}
+                $runs++
+                $out | Select-String "binds opened: (\d+)" | ForEach-Object { $binds += [int]$_.Matches[0].Groups[1].Value }
+                if (($out | Select-String "Last event:") -and -not ($out | Select-String "Last event:.*Exit process")) {
+                  $bad++
+                  if ($bad -le 2) { "== $n run $runs"; $out | Select-String "HEAP\[|Last event|mswsock|ws2_32|panic|fatal" | Select-Object -First 14 }
+                }
+              }
+              "RESULT ${{ matrix.variant }}: runs $runs, stopped by the debugger $bad, binds in clean runs $binds"
+            }
+          }
+          $jobs | Wait-Job | Receive-Job

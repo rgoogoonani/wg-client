@@ -9,6 +9,7 @@ name: Publish Windows releases
 on:
   push:
     branches: ["claude/project-thread-5sjjmg"]
+    paths: ["releases/**"]
 
 permissions:
   contents: read
