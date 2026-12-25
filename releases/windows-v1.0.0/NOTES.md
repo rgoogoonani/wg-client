@@ -10,6 +10,7 @@
 - حالت گیمینگ همان برنامه‌های انتخاب‌شده را با VPN می‌فرستد. بار اول بازی‌های شناخته‌شده و دیسکورد خودکار اضافه می‌شوند و بعد فهرست دست خودتان است
 - عوض کردن بازی در «سرور تست پینگ» دیگر برنامه‌های انتخاب‌شده را پاک نمی‌کند
 - انتخاب‌های قبلی شما بعد از آپدیت می‌مانند
+- برطرف شد: گاهی موقع قطع اتصال یا تست کانفیگ‌ها، سرویس برنامه ناگهان بسته می‌شد
 
 ### امکانات برنامه
 - اتصال با AmneziaWG (تا ۳.۱)، WireGuard و OpenVPN
@@ -31,6 +32,7 @@ The first stable version. Download **Green-Ping-Client-1.0.0-setup.exe** and run
 - Gaming mode sends exactly the selected programs through the VPN. The first time, it adds the known games and Discord; after that the list is yours.
 - Changing the ping test game no longer clears the programs you picked.
 - What you picked before stays after the update.
+- Fixed: the app's service could stop suddenly while a connection was closing or configs were being tested.
 
 ### What the app does
 - Connects with AmneziaWG (up to 3.1), WireGuard and OpenVPN.
@@ -41,6 +43,6 @@ The first stable version. Download **Green-Ping-Client-1.0.0-setup.exe** and run
 - Shows the quality of your own line up to the VPN server.
 - Updates from inside the app.
 
-SHA-256: `84472436b7a59e0d18c02e4c5e69ad1646e2de4217dc002ad200eed7e7e5b0d8` (all hashes in `SHA256SUMS.txt`)
+SHA-256: `8050bb57bbb1fca34f5b61edb0d3041b0136a8e4bb49f2136503bb60722cca3f` (all hashes in `SHA256SUMS.txt`)
 
 **Licenses:** the setup includes OpenVPN 2.7.10 (GPL-2.0, unmodified binaries signed by OpenVPN Inc.; its source is attached), Wintun, amneziawg-go (MIT), gVisor (Apache-2.0), Wails (MIT), React (MIT) and Vazirmatn (OFL-1.1). See [windows/README.md](https://github.com/rgoogoonani/wg-client/blob/HEAD/windows/README.md).

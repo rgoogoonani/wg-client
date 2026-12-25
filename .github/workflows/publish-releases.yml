@@ -92,8 +92,6 @@ jobs:
 
   publish:
     needs: check
-    # Held until a failure in the app's own CI is explained.
-    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

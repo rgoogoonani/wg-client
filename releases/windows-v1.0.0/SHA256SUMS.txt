@@ -1,2 +1,2 @@
-84472436b7a59e0d18c02e4c5e69ad1646e2de4217dc002ad200eed7e7e5b0d8  Green-Ping-Client-1.0.0-setup.exe
+8050bb57bbb1fca34f5b61edb0d3041b0136a8e4bb49f2136503bb60722cca3f  Green-Ping-Client-1.0.0-setup.exe
 0584613ade97a5ab67bf3e7b99feaaf6a70d50f8a2600a66cc32ed2458d64d63  openvpn-2.7.10.tar.gz
