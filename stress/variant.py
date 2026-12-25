@@ -10,7 +10,7 @@ def swap(path, old, new):
 
 variant = sys.argv[1]
 if variant == "first":
-    swap("internal/udpbind/ring_windows.go", "if rb.drain() {", "if true {")
+    swap("internal/udpbind/ring_windows.go", "if rb.drain(deadline) {", "if true {")
 elif variant == "std":
     swap("internal/udpbind/bind_windows.go", "if !winrio.Initialize() {", "if !winrio.Initialize() || true {")
 elif variant == "stock":
